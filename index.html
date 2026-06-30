@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Asset Research &middot; rebel Financial</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/styles/base.css">
+<link rel="stylesheet" href="/styles/theme.css">
+<link rel="stylesheet" href="/styles/motion.css">
+</head>
+<body>
+<div class="gx-bg"><i class="bb1"></i><i class="bb2"></i><i class="bb3"></i></div>
+
+<header class="gx-head">
+  <div class="gx-brand">
+    <img src="https://rebelfinancial.com/wp-content/uploads/2020/12/cropped-rF-Short-Logo-2018-png-with-white-stroke-outline-1-192x192.png" alt="rebel Financial">
+    <div><b>rebel Financial</b><span>Digital Asset Research</span></div>
+  </div>
+  <nav class="gx-pill">
+    <div class="tab-btn active" data-tab="overview" onclick="switchTab('overview',this)">Overview</div>
+    <div class="tab-btn" data-tab="dashboard" onclick="switchTab('dashboard',this)">Dashboard</div>
+    <div class="tab-btn" data-tab="sectors" onclick="switchTab('sectors',this)">Sectors</div>
+    <div class="tab-btn" data-tab="predict" onclick="switchTab('predict',this)">Prediction<span class="soon">SOON</span></div>
+    <div class="tab-btn" data-tab="news" onclick="switchTab('news',this)">News<span class="soon">SOON</span></div>
+  </nav>
+  <div class="gx-status"><span class="live-dot" id="live-dot" title="Connecting to live feed…"></span><span id="live-lbl">…</span></div>
+</header>
+
+<div class="gx-kpibar">
+  <div class="ts"><div class="ts-l">Total Mkt Cap</div><div class="ts-v num-anim" id="hdr-tot">—</div></div>
+  <div class="gx-sep"></div>
+  <div class="ts"><div class="ts-l">BTC</div><div class="ts-v num-anim" id="hdr-btc-px">—</div></div>
+  <div class="ts"><div class="ts-l">ETH</div><div class="ts-v num-anim" id="hdr-eth-px">—</div></div>
+  <div class="ts"><div class="ts-l">SOL</div><div class="ts-v num-anim" id="hdr-sol-px">—</div></div>
+  <div class="gx-sep"></div>
+  <div class="ts"><div class="ts-l">BTC Dom.</div><div class="ts-v num-anim" id="hdr-dom">—</div></div>
+</div>
+
+<!-- == OVERVIEW / FRAMEWORK MAP == -->
+<div class="pane active overview-map-pane" id="pane-overview">
+  <div class="overview-shell">
+    <div class="overview-head">
+      <div class="overview-copy">
+        <div class="overview-eyebrow">Supported by Anchorage</div>
+        <h1>Digital Asset Map</h1>
+        <p>The full Anchorage-supported universe — <strong>683 assets</strong> classified across 13 sectors — shown as a market-cap-weighted bubble map. Each circle is sized by market value. Toggle the filter to narrow to the <strong>54 kept</strong> assets that pass our research screen.</p>
+      </div>
+      <button class="overview-toggle" id="overview-filter-toggle" type="button" aria-pressed="false">Show 54 kept</button>
+    </div>
+    <div class="overview-body">
+      <div class="overview-bubble-card">
+        <div class="overview-status" id="overview-filter-status">Full universe · 683 assets</div>
+        <div class="overview-bubbles" id="overview-bubbles"></div>
+        <div class="overview-legend" id="overview-legend"></div>
+      </div>
+      <aside class="overview-rules-panel is-collapsed" id="overview-rules-panel">
+        <div class="overview-rule-pill">Selection rules</div>
+        <h3 id="overview-rule-title">From 683 to 54</h3>
+        <p class="rules-copy" id="overview-rule-body">Hover any bubble for its sector, market cap, and role. The full universe is every Anchorage-supported asset; the filter keeps only the assets that survive the screening rules below.</p>
+        <div class="overview-rule-card">
+          <strong>How the 54 are kept</strong>
+          <span>Start from 683 Anchorage-supported assets. Drop derivatives and wrapped/staked variants, then merge multi-chain duplicates into one ticker (e.g. ETH on Arbitrum / Linea fold into ETH). Stablecoins, meme, NFT, gaming, and RWA pure-plays are set aside, leaving 54 investable assets across L1, L2, DeFi, Infrastructure, AI, DePIN, and Payments.</span>
+        </div>
+        <div class="overview-rule-card">
+          <strong>Why it matters</strong>
+          <span>The 54 kept assets are the ones our research process studies most closely. The full 683 stays visible so the screening is transparent — you can see exactly what was considered and what was filtered out. This is educational context, not a recommendation to buy any asset.</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- == DASHBOARD == -->
+<div class="pane" id="pane-dashboard">
+
+  <!-- Asset ticker strip -->
+  <div class="asset-strip" id="asset-strip"></div>
+
+  <!-- KPI row -->
+  <div class="kpi-row">
+    <div class="kpi" style="--kc:#3861fb"><div class="kpi-label">Total Market Cap</div><div class="kpi-val num-anim" id="k-total">—</div><div class="kpi-note" id="k-total-note">Anchorage universe</div></div>
+    <div class="kpi" style="--kc:#f7931a"><div class="kpi-label">BTC Dominance</div><div class="kpi-val num-anim" id="k-btc">—</div><div class="kpi-note">largest single position</div></div>
+    <div class="kpi" style="--kc:#627eea"><div class="kpi-label">ETH Share</div><div class="kpi-val num-anim" id="k-eth">—</div><div class="kpi-note">Ethereum ecosystem</div></div>
+    <div class="kpi" style="--kc:#10b981"><div class="kpi-label">Ex-BTC / ETH</div><div class="kpi-val num-anim" id="k-ex">—</div><div class="kpi-note">ex-majors market cap</div></div>
+    <div class="kpi" style="--kc:#8b5cf6"><div class="kpi-label">Sectors</div><div class="kpi-val" id="k-sectors">13</div><div class="kpi-note">thematic coverage</div></div>
+  </div>
+
+  <!-- Row: donut + CMC Market Cap -->
+  <div class="market-grid">
+
+    <!-- Sector Weights -->
+    <div class="card" style="padding:16px;margin-bottom:0">
+      <div class="card-hdr">
+        <span class="card-title">Sector Market Share</span>
+        <div class="tog" id="donut-tog">
+          <span class="tog-btn on" onclick="setDonutMode('ex',this)">Ex-BTC/ETH</span>
+          <span class="tog-btn" onclick="setDonutMode('all',this)">All</span>
+        </div>
+      </div>
+      <div class="donut-wrap">
+        <div class="donut-box">
+          <canvas id="donut-canvas" width="148" height="148"></canvas>
+          <div class="donut-ctr"><div class="donut-cv" id="donut-cv">48</div><div class="donut-cl">Assets</div></div>
+        </div>
+        <div style="flex:1;min-width:0" id="donut-legend"></div>
+      </div>
+    </div>
+
+    <!-- TradingView K-Line (moved up into the donut row) -->
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:0">
+      <div class="kline-hdr">
+        <span class="card-title" style="color:#8a96aa">Price Chart (TradingView)</span>
+        <select class="kline-select" id="kline-sel" onchange="klineChange()"></select>
+        <div class="kline-ivs">
+          <span class="kiv" onclick="setIv('60',this)">1H</span>
+          <span class="kiv" onclick="setIv('D',this)">1D</span>
+          <span class="kiv on" onclick="setIv('W',this)">1W</span>
+          <span class="kiv" onclick="setIv('M',this)">1M</span>
+        </div>
+      </div>
+      <div class="kline-body"><div id="tv-embed"></div></div>
+    </div>
+  </div>
+
+  <!-- Asset Composition — stacked area (CMC "by Chain" style) -->
+  <div class="chart-row">
+  <div class="card chart-card">
+    <div class="card-hdr">
+      <div>
+        <span class="card-title">Market Share</span>
+        <span class="card-note" id="comp-note" style="margin-left:8px">Ex-BTC/ETH · % of ex-BTC/ETH market</span>
+      </div>
+      <div class="coin-picker" id="comp-tog"></div>
+      <div class="tog" id="comp-mode-tog">
+        <span class="tog-btn on" onclick="setCompMode('ex',this)">Ex-BTC/ETH</span>
+        <span class="tog-btn" onclick="setCompMode('all',this)">All</span>
+      </div>
+    </div>
+    <div class="ch260"><canvas id="comp-canvas"></canvas></div>
+  </div>
+
+  <!-- Volatility with coin toggles -->
+  <div class="card chart-card">
+    <div class="card-hdr">
+      <div><span class="card-title">Annualized Volatility</span><div class="chart-sub" id="vol-sub">Hover for selected-coin legend</div></div>
+      <div class="coin-picker" id="vol-tog"></div>
+    </div>
+    <div class="ch220"><canvas id="vol-canvas"></canvas></div>
+  </div>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="card-hdr" style="padding:14px 16px 4px;margin-bottom:0">
+      <span class="card-title">Top Assets by Market Cap</span>
+      <span class="hover-hint">Sorted descending by market cap</span>
+    </div>
+    <div class="table-scroll"><table class="market-table" id="market-table"></table></div>
+  </div>
+
+  <!-- Crypto Market Cap (CMC style) — moved to the bottom, full width -->
+  <div class="card" style="padding:16px">
+    <div class="card-hdr" style="margin-bottom:4px">
+      <div>
+        <div class="card-title">Crypto Market Cap</div>
+        <div class="chart-sub" id="mktcap-sub">Hover for the floating legend. Select a coin to compare.</div>
+        <div class="mktcap-top">
+          <span class="mktcap-big" id="mktcap-big">—</span>
+          <span class="mktcap-sub">Volume (24h)&nbsp; <strong id="mktcap-vol">—</strong></span>
+        </div>
+      </div>
+      <select class="mini-select" id="mktcap-coin" onchange="setMktCapCoin(this.value)"></select>
+      <div class="tog" id="mktcap-tog">
+        <span class="tog-btn on" onclick="setMktCapPeriod('30d',this)">30d</span>
+        <span class="tog-btn" onclick="setMktCapPeriod('1y',this)">1y</span>
+      </div>
+    </div>
+    <div class="ch280"><canvas id="mktcap-canvas"></canvas></div>
+  </div>
+</div>
+
+<!-- ══ SECTORS ══ -->
+<div class="pane" id="pane-sectors">
+  <div id="sv-grid"><div class="sector-grid" id="sector-grid-el"></div></div>
+  <div id="sv-sector" class="hidden">
+    <div class="back-row">
+      <div class="back-btn" onclick="goGrid()">← Sectors</div>
+      <span class="crumb">/ <span id="crumb-sector"></span></span>
+    </div>
+    <div class="sd-hdr" id="sd-hdr-el"></div>
+    <div class="card" style="padding:0;overflow:hidden"><table class="at" id="sd-table"></table></div>
+  </div>
+  <div id="sv-asset" class="hidden">
+    <div class="back-row">
+      <div class="back-btn" onclick="backFromAsset()">← <span id="crumb-back-sector"></span></div>
+      <span class="crumb">/ <span id="crumb-asset"></span></span>
+    </div>
+    <div class="asset-hdr" id="asset-hdr-el"></div>
+    <div class="asset-body">
+      <div class="about-card" id="asset-about"></div>
+      <div class="stats-card" id="asset-stats"></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:12px">
+      <div class="kline-hdr"><span class="card-title" style="color:#8a96aa">Market Price Chart</span></div>
+      <div style="height:300px"><div id="tv-asset" style="width:100%;height:100%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PREDICTION MARKETS (reserved) ══ -->
+<div class="pane" id="pane-predict">
+  <div class="card" style="padding:0">
+    <div class="gx-empty">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg></div>
+      <h2>Prediction Markets</h2>
+      <p>Live odds from prediction-market venues — election, macro, and crypto-event probabilities — will appear here, to show what the crowd is pricing in alongside the market.</p>
+      <span class="rsv">RESERVED · COMING SOON</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NEWS (reserved) ══ -->
+<div class="pane" id="pane-news">
+  <div class="card" style="padding:0">
+    <div class="gx-empty">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg></div>
+      <h2>News</h2>
+      <p>A curated digital-asset news feed — headlines, sources, and timestamps — will live here so clients can connect market moves to what's happening.</p>
+      <span class="rsv">RESERVED · COMING SOON</span>
+    </div>
+  </div>
+</div>
+<script type="module" src="/src/main.js"></script>
+<footer style="max-width:1320px;margin:20px auto 34px;padding:18px 24px 0;border-top:1px solid #e8ecf2;font-family:'Inter',system-ui,sans-serif">
+  <div style="font-size:12px;font-weight:700;color:#5b6678;letter-spacing:.2px;margin-bottom:7px">For educational purposes only — not investment advice.</div>
+  <p style="font-size:11px;line-height:1.7;color:#8a96aa;margin:0 0 12px;max-width:980px">
+    This dashboard is provided by rebel Financial for general client education about the digital asset market. Market data is for information only and may be delayed or inaccurate. Cryptocurrencies are volatile and speculative; past performance does not indicate future results, and nothing here is a recommendation to buy, sell, or hold any asset. Consult your advisor before making investment decisions.
+  </p>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:10.5px;color:#9aa6b8;border-top:1px solid #f0f3f8;padding:10px 0 0">
+    <span>Live quotes: <b style="color:#7b8798;font-weight:600">CoinMarketCap</b> &nbsp;·&nbsp; Historical: <b style="color:#7b8798;font-weight:600">CoinMarketCap &amp; DeFiLlama</b> &nbsp;·&nbsp; Price charts: <b style="color:#7b8798;font-weight:600">TradingView</b></span>
+    <span style="white-space:nowrap">© rebel Financial</span>
+  </div>
+</footer>
+</body>
+</html>
